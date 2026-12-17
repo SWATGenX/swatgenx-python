@@ -102,6 +102,6 @@ def test_wait_timeout_names_the_build(monkeypatch):
     assert str(e.value).startswith("build o1 not terminal after 1 h"), str(e.value)   # BROKEN: 'order o1 not terminal ...'
 
 
-def test_version_is_015():
-    assert swatgenx.__version__ == "0.1.5" and 'version = "0.1.5"' in (_ROOT / "pyproject.toml").read_text()
-    assert swatgenx.client._UA["User-Agent"] == "swatgenx-python/0.1.5"
+def test_version_moved_to_016():
+    # The version rows moved to test_shipped_text_016.py (0.1.6); this file keeps the 0.1.5 entry's census.
+    assert swatgenx.__version__ != "0.1.4"

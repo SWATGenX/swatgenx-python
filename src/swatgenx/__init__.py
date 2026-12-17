@@ -40,7 +40,7 @@ from .client import (
     pfas_summary,
 )
 
-__version__ = "0.1.5"
+__version__ = "0.1.7"
 __all__ = [
     "Client", "SwatGenXError", "access_info", "calibration", "catalog",
     "groundwater_at", "groundwater_summary", "pfas_stations", "pfas_summary",

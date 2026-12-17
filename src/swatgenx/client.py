@@ -16,7 +16,7 @@ from typing import Any
 import requests
 
 BASE = os.environ.get("SWATGENX_BASE_URL", "https://www.swatgenx.com")
-_UA = {"User-Agent": "swatgenx-python/0.1.5"}
+_UA = {"User-Agent": "swatgenx-python/0.1.7"}
 
 
 class SwatGenXError(RuntimeError):
@@ -212,22 +212,22 @@ class Client:
         Provide either a USGS gauge id or a 12-digit HUC12 outlet. Returns the build's
         record incl. order_id; typical build 20 min - 2 h."""
         if huc12_outlet:
-            return _request("POST", "/api/model-settings/explorer-watershed", key=self.api_key,
+            return _request("POST", "/api/model-builds/watershed", key=self.api_key,
                             json={"outlet_huc12": str(huc12_outlet).strip(),
                                   "force_rebuild": bool(force_rebuild)})
         if usgs_station:
-            return _request("POST", "/api/model-settings", key=self.api_key,
+            return _request("POST", "/api/model-builds/gauge", key=self.api_key,
                             json={"site_no": str(usgs_station).strip(),
                                   "force_rebuild": bool(force_rebuild)})
         raise SwatGenXError("provide usgs_station or huc12_outlet")
 
     def status(self, order_id: str) -> dict:
         """State, stage and timing of a build."""
-        return _request("GET", f"/api/model-orders/{str(order_id).strip()}", key=self.api_key)
+        return _request("GET", f"/api/model-builds/{str(order_id).strip()}", key=self.api_key)
 
     def orders(self) -> dict:
         """All of your builds, newest first."""
-        return _request("GET", "/api/model-orders", key=self.api_key)
+        return _request("GET", "/api/model-builds", key=self.api_key)
 
     # The server's terminal order states (web_application/app/model_order_queue.py STATE_*). Everything else, including
     # QUEUED_APP, DISPATCHING, RUNNING and any state this client does not know yet, means "keep waiting".
@@ -236,7 +236,7 @@ class Client:
     def wait(self, order_id: str, poll_seconds: int = 60, timeout_hours: float = 4.0) -> dict:
         """Block until a build reaches a terminal state; returns the final status() record.
 
-        GET /api/model-orders/<id> nests the record under "order" ({"status": "success", "order": {"state": ...}}).
+        GET /api/model-builds/<id> nests the record under "order" ({"status": "success", "order": {"state": ...}}).
         Until 2026-10-09 this read a top-level "state" that the route never sends, so it could only end at the deadline,
         and its "not QUEUED/RUNNING/PENDING" test would also have returned on DISPATCHING."""
         deadline = time.time() + timeout_hours * 3600

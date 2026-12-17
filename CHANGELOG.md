@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.7 — 2026-12-14
+
+The build methods call the build routes by their current names: `order()` POSTs to `/api/model-builds/gauge` for a USGS gauge
+or `/api/model-builds/watershed` for a HUC12 outlet, `status()` reads `/api/model-builds/<order_id>` and `orders()` reads
+`/api/model-builds`. They are the same server endpoints, so the requests, the replies and the method names are unchanged. The
+paths that 0.1.6 and earlier send (`/api/model-settings`, `/api/model-settings/explorer-watershed`, `/api/model-orders`) still
+answer for now, so an older install keeps working; upgrade to 0.1.7 to move to the current names.
+
+## 0.1.6 — 2026-12-11
+
+The README, which is PyPI's project page, now says who builds SWATGenX. The new closing section, "Who builds SWATGenX", carries
+the sentence that swatgenx.com and its llms.txt already give: SWATGenX is an independent platform operated by SWATGENX LLC, a
+Michigan limited liability company, founded and developed by Vahid Rafiei, and it is not affiliated with any university or government
+agency. The code is unchanged apart from the version and the User-Agent.
+
 ## 0.1.5 — 2026-11-13
 
 The README, the docstrings and `access_info()` now say what the site and its MCP server say: building, calibrating and downloading

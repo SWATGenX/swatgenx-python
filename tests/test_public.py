@@ -32,7 +32,7 @@ def test_catalog_state_filter():
 
 
 def test_catalog_calibrated_only():
-    """RATCHET: every model the filter returns is advertised as calibrated. The list may be empty: no card is today
+    """RATCHET: every model the filter returns is advertised as calibrated. The list may be empty
     (CAL-EXAMPLE-TEXT, Lane P 2026-10-27), and the old 'models and' turned that into a failure."""
     models = sg.catalog(calibrated_only=True)
     # 0.1.2: 'calibrated' means what the website shows (calibration_advertised), not 'a record exists'
@@ -44,14 +44,28 @@ def test_catalog_channel_bounds():
     assert models and all(100 <= m["n_channels"] <= 600 for m in models)
 
 
-def test_no_example_card_carries_calibration_today():
-    """CAL-EXAMPLE-TEXT (Lane P, 2026-10-27): the README, the package docstring and the MCP server's instructions say no example card
-    carries calibration. CONTROL that the catalog can return a value: Michigan holds 04112500, the kept card the directory packet uses.
-    When cards carry calibration again this test FAILS on purpose: update those three texts, then this test."""
-    mi = sg.catalog(state="MI")
-    assert any(m["site_no"] == "04112500" for m in mi)          # the control: a kept card is served
-    assert sg.calibration("04112500") is None                    # the claim the texts make, for a kept card
-    assert sg.catalog(calibrated_only=True) == []
+def test_a_calibrated_card_returns_its_record_and_another_returns_none():
+    """Replaces the 2026-10-27 test that failed on purpose when cards carried calibration again (2026-12-17). It holds with no
+    calibrated card and with many. CONTROL: Michigan's 04112500 is served. BROKEN: a client that returns None for every card, or a
+    record for every card."""
+    assert any(m["site_no"] == "04112500" for m in sg.catalog(state="MI"))
+    models = sg.catalog()
+    shown = [m for m in models if m.get("calibration_advertised")]
+    bare = [m for m in models if not m.get("calibration")]
+    assert shown or bare
+    for m in shown[:3]:
+        assert (sg.calibration(m["site_no"]) or {}).get("cal_daily_nse") is not None, m["site_no"]
+    for m in bare[:3]:
+        assert sg.calibration(m["site_no"]) is None, m["site_no"]
+
+
+def test_the_readme_does_not_count_calibrated_cards():
+    """The README is PyPI's page and changes only with a release, so it makes no claim that a catalog update can falsify.
+    BROKEN (0.1.7): 'no example card carries one today', false since 2026-12-17."""
+    with open(os.path.join(os.path.dirname(__file__), "..", "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    assert "sg.calibration(site_no)" in text                     # the control: the line is there
+    assert "no example card" not in text
 
 
 def test_calibration_nonexistent_returns_none():

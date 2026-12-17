@@ -17,9 +17,9 @@ import swatgenx as sg
 
 # Example-model catalog: built SWAT+ models, with their channel counts and locations
 models = sg.catalog(state="MI")      # e.g. 04112500, 541 channels
-# sg.calibration(site_no) returns a card's calibration record, or None; no example card carries one today.
+# sg.calibration(site_no) returns a card's calibration record, or None; sg.catalog(calibrated_only=True) lists the cards that show one.
 
-# National groundwater inventory: 27.7M lithology intervals, 9.28M wells, 48 states (as of 2026-09-29; sg.groundwater_summary() returns the live totals)
+# National groundwater inventory: 33.4M lithology intervals, 9.54M wells, 48 states (as of 2026-11-26; sg.groundwater_summary() returns the live totals)
 sg.groundwater_at(42.73, -84.55)      # nearest well + lithology log (needs an API key whose account may see the map's data: SWATGENX_API_KEY)
 sg.groundwater_summary()
 
@@ -72,3 +72,8 @@ API, under the rules in Access.
 - Soil PFAS inventory: Zenodo DOI [10.5281/zenodo.21096358](https://doi.org/10.5281/zenodo.21096358)
 
 MIT-licensed client; platform terms at swatgenx.com.
+
+## Who builds SWATGenX
+
+SWATGenX is an independent platform operated by SWATGENX LLC, a Michigan limited liability company, founded and
+developed by Vahid Rafiei. It is not affiliated with any university or government agency.
