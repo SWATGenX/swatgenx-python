@@ -36,7 +36,7 @@ dashboard → API keys, then:
 ```python
 c = sg.Client(api_key="...")                    # or env SWATGENX_API_KEY
 
-order = c.order(usgs_station="04124500")        # any of 25,000+ USGS gauges
+order = c.order(usgs_station="04124500")        # any of nearly 25,000 USGS gauges
 c.wait(order["order_id"])                       # typical build: 20 min – 2 h
 c.download("04124500", vpuid="0406", dest="model.zip")   # ZIP straight to your disk
 ```

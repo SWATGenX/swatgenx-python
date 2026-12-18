@@ -99,9 +99,32 @@ def test_pfas_summary():
     assert s.get("stations", 0) > 5000
 
 
+# The server's two allowance refusals on the PFAS map routes for a keyed caller (one monthly set of distinct stations per
+# account, shared by its API keys and its AI-agent sign-ins, plus a daily cap on stations new to the month). A refusal is
+# the allowance working, not the client or the service failing: the row SKIPS and prints the counts.
+PFAS_ALLOWANCE_CODES = {"distinct_station_ceiling", "daily_station_cap"}
+
+
+def pfas_allowance_refusal(e):
+    """The refusal's counts when `e` is one of the two allowance refusals, else None (so the error is raised)."""
+    d = e.detail if isinstance(e.detail, dict) else {}
+    if e.status != 429 or d.get("error_code") not in PFAS_ALLOWANCE_CODES:
+        return None
+    keys = ("error_code", "distinct_stations", "distinct_ceiling", "new_in_request", "daily_new", "daily_ceiling")
+    return ", ".join(f"{k}={d[k]}" for k in keys if k in d)
+
+
 @needs_key
 def test_pfas_stations_huc8():
-    fc = sg.pfas_stations(huc8="04050006")
+    # 2026-12-18 12:43 UTC: the test account met its monthly allowance and this row went red on the service's own designed
+    # refusal. It SKIPS on that refusal only; any other error, and an empty answer, still fail.
+    try:
+        fc = sg.pfas_stations(huc8="04050006")
+    except sg.SwatGenXError as e:
+        counts = pfas_allowance_refusal(e)
+        if counts is None:
+            raise
+        pytest.skip(f"test account at its PFAS station allowance ({counts}); the refusal is the server's designed answer")
     assert len(fc.get("features") or []) > 0
 
 
