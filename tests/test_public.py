@@ -20,8 +20,10 @@ needs_key = pytest.mark.skipif(not os.environ.get("SWATGENX_API_KEY"), reason="S
 
 
 def test_catalog_unfiltered():
+    # The public example list is curated and its size changes (51 to 42 on 2026-12-18). The floor catches an empty or
+    # truncated list, not a curation change.
     models = sg.catalog()
-    assert len(models) >= 50
+    assert len(models) >= 30
     m = models[0]
     assert {"site_no", "vpuid", "state", "n_channels"} <= set(m)
 
